@@ -1,0 +1,66 @@
+# Maintainer: waydeck-dev <https://github.com/waydeck-dev>
+
+pkgname=waydeck-git
+pkgver=0.1.0.r1.gfe3c269
+pkgrel=1
+pkgdesc='Headless Wayland game streaming server compatible with Moonlight (git)'
+arch=('x86_64')
+url='https://github.com/waydeck-dev/waydeck'
+license=('MIT' 'Apache-2.0')
+depends=(
+  'bubblewrap'
+  'dbus'
+  'ffmpeg'
+  'libdrm'
+  'libpipewire'
+  'libva'
+  'opus'
+  'vulkan-icd-loader'
+)
+makedepends=(
+  'cargo'
+  'clang'
+  'git'
+  'pkgconf'
+  'shaderc'
+)
+optdepends=(
+  'librsvg: generate box-art cover images for Moonlight'
+  'lutris: launch Lutris games inside Waydeck'
+  'steam: launch Steam Big Picture inside Waydeck'
+)
+provides=('waydeck')
+conflicts=('waydeck')
+source=('git+https://github.com/waydeck-dev/waydeck.git')
+sha256sums=('SKIP')
+
+pkgver() {
+  cd waydeck
+  local ver
+  ver="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+  printf '%s.r%s.g%s' "$ver" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd waydeck
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd waydeck
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin waydeck-server --bin waydeck-probe
+}
+
+package() {
+  cd waydeck
+  install -Dm755 target/release/waydeck-server "$pkgdir/usr/bin/waydeck-server"
+  install -Dm755 target/release/waydeck-probe "$pkgdir/usr/bin/waydeck-probe"
+
+  install -Dm644 deploy/99-waydeck-uinput.rules "$pkgdir/usr/lib/udev/rules.d/99-waydeck-uinput.rules"
+  install -Dm644 deploy/apps.example.toml "$pkgdir/usr/share/waydeck/apps.example.toml"
+  install -Dm755 deploy/start-steam-bigpicture.sh "$pkgdir/usr/share/waydeck/start-steam-bigpicture.sh"
+  install -Dm755 deploy/start-kde-desktop.sh "$pkgdir/usr/share/waydeck/start-kde-desktop.sh"
+}
