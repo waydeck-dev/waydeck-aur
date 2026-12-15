@@ -14,8 +14,12 @@ depends=(
   'libdrm'
   'libpipewire'
   'libva'
+  'libxkbcommon'
+  'mesa'
   'opus'
+  'systemd-libs'
   'vulkan-icd-loader'
+  'wayland'
 )
 makedepends=(
   'cargo'
@@ -25,10 +29,13 @@ makedepends=(
   'shaderc'
 )
 optdepends=(
+  'avahi: mDNS (_nvstream._tcp) LAN discovery for Moonlight clients'
   'librsvg: generate box-art cover images for Moonlight'
   'lutris: launch Lutris games inside Waydeck'
   'steam: launch Steam Big Picture inside Waydeck'
+  'xorg-xwayland: run X11 games and launchers inside Waydeck sessions'
 )
+install=waydeck.install
 provides=('waydeck')
 conflicts=('waydeck')
 source=('git+https://github.com/waydeck-dev/waydeck.git')
@@ -59,7 +66,10 @@ package() {
   install -Dm755 target/release/waydeck-server "$pkgdir/usr/bin/waydeck-server"
   install -Dm755 target/release/waydeck-probe "$pkgdir/usr/bin/waydeck-probe"
 
-  install -Dm644 deploy/99-waydeck-uinput.rules "$pkgdir/usr/lib/udev/rules.d/99-waydeck-uinput.rules"
+  if [[ -f packaging/systemd/waydeck.service ]]; then
+    install -Dm644 packaging/systemd/waydeck.service "$pkgdir/usr/lib/systemd/user/waydeck.service"
+  fi
+  install -Dm644 deploy/99-waydeck-uinput.rules "$pkgdir/usr/share/waydeck/99-waydeck-uinput.rules"
   install -Dm644 deploy/apps.example.toml "$pkgdir/usr/share/waydeck/apps.example.toml"
   install -Dm755 deploy/start-steam-bigpicture.sh "$pkgdir/usr/share/waydeck/start-steam-bigpicture.sh"
   install -Dm755 deploy/start-kde-desktop.sh "$pkgdir/usr/share/waydeck/start-kde-desktop.sh"
