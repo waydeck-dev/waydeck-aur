@@ -1,0 +1,77 @@
+name: Publish AUR
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: AUR package directory to publish
+        required: true
+        default: waydeck-git
+        type: choice
+        options:
+          - waydeck-git
+          - waydeck
+  push:
+    branches:
+      - main
+    paths:
+      - 'waydeck-git/PKGBUILD'
+      - 'waydeck-git/.SRCINFO'
+      - 'waydeck/PKGBUILD'
+      - 'waydeck/.SRCINFO'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          pacman -Sy --noconfirm --needed base-devel git openssh
+
+      - name: Determine packages to publish
+        id: pkgs
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "list=${{ github.event.inputs.package }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "list=waydeck-git" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check AUR SSH secret
+        id: auth
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$AUR_SSH_PRIVATE_KEY" ]]; then
+            echo "AUR_SSH_PRIVATE_KEY is not configured; skipping push to aur.archlinux.org."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts 2>/dev/null
+          cat <<'EOF' > ~/.ssh/config
+          Host aur.archlinux.org
+            User aur
+            IdentityFile ~/.ssh/aur
+            IdentitiesOnly yes
+          EOF
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - name: Validate and push to AUR
+        if: steps.auth.outputs.enabled == 'true'
+        env:
+          GIT_NAME: ${{ secrets.AUR_GIT_NAME || 'waydeck-bot' }}
+          GIT_EMAIL: ${{ secrets.AUR_GIT_EMAIL || 'noreply@github.com' }}
+        run: |
+          git config --global user.name "$GIT_NAME"
+          git config --global user.email "$GIT_EMAIL"
+          for pkg in ${{ steps.pkgs.outputs.list }}; do
+            ./scripts/push-aur.sh "$pkg"
+          done
