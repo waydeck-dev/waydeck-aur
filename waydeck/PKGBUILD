@@ -1,7 +1,7 @@
 # Maintainer: waydeck-dev <https://github.com/waydeck-dev>
 
 pkgname=waydeck
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Headless Wayland game streaming server compatible with Moonlight'
 arch=('x86_64')

@@ -1,6 +1,6 @@
 pkgbase = waydeck
 	pkgdesc = Headless Wayland game streaming server compatible with Moonlight
-	pkgver = 0.1.0
+	pkgver = 0.1.1
 	pkgrel = 1
 	url = https://github.com/waydeck-dev/waydeck
 	install = waydeck.install
@@ -29,7 +29,7 @@ pkgbase = waydeck
 	optdepends = steam: launch Steam Big Picture inside Waydeck
 	optdepends = xorg-xwayland: run X11 games and launchers inside Waydeck sessions
 	options = !lto
-	source = waydeck-0.1.0.tar.gz::https://github.com/waydeck-dev/waydeck/archive/refs/tags/v0.1.0.tar.gz
+	source = waydeck-0.1.1.tar.gz::https://github.com/waydeck-dev/waydeck/archive/refs/tags/v0.1.1.tar.gz
 	sha256sums = SKIP
 
 pkgname = waydeck
