@@ -73,5 +73,4 @@ package() {
   install -Dm644 deploy/99-waydeck-uinput.rules "$pkgdir/usr/share/waydeck/99-waydeck-uinput.rules"
   install -Dm644 deploy/apps.example.toml "$pkgdir/usr/share/waydeck/apps.example.toml"
   install -Dm755 deploy/start-steam-bigpicture.sh "$pkgdir/usr/share/waydeck/start-steam-bigpicture.sh"
-  install -Dm755 deploy/start-kde-desktop.sh "$pkgdir/usr/share/waydeck/start-kde-desktop.sh"
 }
