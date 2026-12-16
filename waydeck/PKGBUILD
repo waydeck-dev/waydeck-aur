@@ -7,6 +7,7 @@ pkgdesc='Headless Wayland game streaming server compatible with Moonlight'
 arch=('x86_64')
 url='https://github.com/waydeck-dev/waydeck'
 license=('MIT' 'Apache-2.0')
+options=('!lto')
 depends=(
   'bubblewrap'
   'dbus'

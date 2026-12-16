@@ -31,6 +31,7 @@ pkgbase = waydeck-git
 	optdepends = xorg-xwayland: run X11 games and launchers inside Waydeck sessions
 	provides = waydeck
 	conflicts = waydeck
+	options = !lto
 	source = git+https://github.com/waydeck-dev/waydeck.git
 	sha256sums = SKIP
 

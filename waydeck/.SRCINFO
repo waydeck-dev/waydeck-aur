@@ -28,6 +28,7 @@ pkgbase = waydeck
 	optdepends = lutris: launch Lutris games inside Waydeck
 	optdepends = steam: launch Steam Big Picture inside Waydeck
 	optdepends = xorg-xwayland: run X11 games and launchers inside Waydeck sessions
+	options = !lto
 	source = waydeck-0.1.0.tar.gz::https://github.com/waydeck-dev/waydeck/archive/refs/tags/v0.1.0.tar.gz
 	sha256sums = SKIP
 
